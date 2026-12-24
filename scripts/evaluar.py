@@ -18,6 +18,7 @@ from sklearn.metrics import precision_recall_fscore_support
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
+from fototrampeo.clasificar import UMBRAL_ESPECIE  # noqa: E402
 from fototrampeo.especies import CLAVES, DESDE_ORINOQUIA, POR_CLAVE  # noqa: E402
 from fototrampeo.modelo import Clasificador  # noqa: E402
 
@@ -98,6 +99,8 @@ def main():
     y = np.array([CLAVES.index(f['clase']) for f in filas])
     pred = P.argmax(1)
     top3 = float(np.mean([y[i] in np.argsort(-P[i])[:3] for i in range(len(y))]))
+    # Con el umbral de la herramienta: qué parte recibe un nombre y cuánto acierta esa parte
+    seguro = P.max(1) >= UMBRAL_ESPECIE
 
     # Por secuencia: se promedian las probabilidades de las fotos de una misma ráfaga
     grupos = collections.defaultdict(list)
@@ -116,6 +119,8 @@ def main():
         'exactitud': round(float((pred == y).mean()), 4), 'f1_macro': round(float(f1.mean()), 4),
         'exactitud_top3': round(top3, 4), 'secuencias': len(grupos),
         'exactitud_por_secuencia': round(float((ps == ys).mean()), 4),
+        'umbral_especie': UMBRAL_ESPECIE, 'con_nombre': round(float(seguro.mean()), 4),
+        'exactitud_con_nombre': round(float((pred[seguro] == y[seguro]).mean()), 4),
         'por_clase': {c: {'precision': round(float(prec[i]), 4), 'exhaustividad': round(float(rec[i]), 4),
                           'f1': round(float(f1[i]), 4), 'recortes': int(sop[i])} for i, c in enumerate(CLAVES)},
         'matriz_confusion': matriz.tolist(),
@@ -131,12 +136,15 @@ def main():
         m = res['por_clase'][c]
         e = POR_CLAVE[c]
         cifras = f"{m['precision']:.2f} | {m['exhaustividad']:.2f} | {m['f1']:.2f} | {m['recortes']}"
-        lineas.append(f'| {e.etiqueta} | *{e.cientifico}* | {cifras} |')
+        cientifico = f'*{e.cientifico}*' if e.cientifico.strip('—') else ''
+        lineas.append(f'| {e.etiqueta} | {cientifico} | {cifras} |')
     (RESULTADOS / 'metricas.md').write_text('\n'.join(lineas) + '\n', encoding='utf-8')
 
     print(f"{a.particion}: {len(filas)} recortes de {len(camaras)} cámaras")
     print(f"exactitud {res['exactitud']:.3f} | F1 macro {res['f1_macro']:.3f} | top-3 {top3:.3f}"
           f" | por secuencia {res['exactitud_por_secuencia']:.3f} ({len(grupos)} secuencias)")
+    print(f"con umbral {UMBRAL_ESPECIE}: {res['con_nombre']:.1%} de los recortes reciben nombre y acierta en "
+          f"{res['exactitud_con_nombre']:.1%}; el resto queda como «No identificado»")
     for c in CLAVES:
         m = res['por_clase'][c]
         print(f"  {c:16s} P {m['precision']:.2f}  R {m['exhaustividad']:.2f}  F1 {m['f1']:.2f}  n {m['recortes']}")
