@@ -26,12 +26,22 @@ detector = MegaDetector()
 clasificador = Clasificador(obtener_modelo(os.environ.get('MODELO')))
 
 
+def fuente_con_tildes(tamano):
+    """La fuente por defecto de Pillow no tiene tildes ni eñes: se busca una del sistema que sí las tenga."""
+    for nombre in ('DejaVuSans.ttf', 'arial.ttf', 'LiberationSans-Regular.ttf'):
+        try:
+            return ImageFont.truetype(nombre, tamano)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=tamano)
+
+
 def dibujar(imagen, detecciones):
     img = imagen.copy()
     d = ImageDraw.Draw(img)
     ancho, alto = img.size
-    grosor = max(2, ancho // 350)
-    fuente = ImageFont.load_default(size=max(14, ancho // 55))
+    grosor = max(2, ancho // 250)
+    fuente = fuente_con_tildes(max(14, ancho // 40))
     for det in detecciones:
         x, y, w, h = det.bbox
         caja = [x * ancho, y * alto, (x + w) * ancho, (y + h) * alto]
@@ -113,7 +123,7 @@ with gr.Blocks(title='Clasificador de fototrampeo') as demo:
                 imagen = gr.Image(type='pil', label='Resultado')
                 texto = gr.Markdown()
                 tabla = gr.Dataframe(headers=['Especie', 'Nombre científico', 'Confianza', 'Otras posibilidades'],
-                                     interactive=False, wrap=True, column_widths=['26%', '24%', '14%', '36%'])
+                                     interactive=False, wrap=True, column_widths=['24%', '22%', '17%', '37%'])
         boton.click(una_foto, entrada, [imagen, texto, tabla])
         entrada.upload(una_foto, entrada, [imagen, texto, tabla])
     with gr.Tab('Varias fotos'):

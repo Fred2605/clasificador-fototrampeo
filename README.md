@@ -17,6 +17,8 @@ sachavaca, tigrillo, paujil…) o lo descarta como falsa alarma.
 En las cámaras de prueba, que el modelo nunca vio, el 82 % de los animales sale con nombre y de esos
 acierta el 93 %; el resto queda marcado para revisión.
 
+![La demo: un achuni (coatí) detectado y clasificado con 85 % de confianza](demo/captura.jpg)
+
 ## Resultados
 
 Medidos una sola vez, con el modelo ya elegido, en las **8 cámaras de prueba**: el modelo no las vio
