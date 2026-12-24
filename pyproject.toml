@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fototrampeo"
+version = "1.0.0"
+description = "Clasificador de fauna neotropical en fotos de cámaras trampa: MegaDetector y una red entrenada con Orinoquía Camera Traps"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.2", "torchvision>=0.17", "timm>=1.0", "pillow>=10"]
+
+[project.optional-dependencies]
+detector = ["megadetector>=10"]
+entrenamiento = ["numpy", "scikit-learn", "matplotlib"]
+demo = ["gradio>=5", "megadetector>=10"]
+pruebas = ["pytest"]
+
+[project.scripts]
+fototrampeo = "fototrampeo.clasificar:main"
+
+[tool.setuptools]
+packages = ["fototrampeo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

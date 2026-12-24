@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+datos/crudos/
+datos/recortes/
+datos/*.log
+modelos/
+resultados.csv
+flagged/
+.gradio/
+*.egg-info/
+resultados_entreno_*.log
+resultados_entreno_listo.txt
